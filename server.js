@@ -143,15 +143,17 @@ async function rankWithGroq(topic, articles) {
     return { articles, usedGroq: false, warning: !GROQ_API_KEY ? "Groq no configurado; se conserva el orden de Crossref." : "" };
   }
 
-  const compact = articles.map((a) => ({
-    id: a.id,
-    title: a.title,
-    year: a.year,
-    journal: a.journal,
-    type: a.type,
-    subjects: a.subjects.slice(0, 5),
-    abstract: a.abstract.slice(0, 1200)
-  }));
+const compact = articles
+    .slice(0, 15)
+    .map((a) => ({
+        id: a.id,
+        title: a.title,
+        year: a.year,
+        journal: a.journal,
+        type: a.type,
+        subjects: a.subjects.slice(0, 3),
+        abstract: a.abstract.slice(0, 400)
+    }));
 
   const schema = {
     name: "article_ranking",
@@ -284,7 +286,7 @@ app.post("/api/search", async (req, res) => {
     });
 
     // Limitamos antes de Groq para mantener la petición pequeña y controlable.
-    articles = articles.slice(0, Math.min(rows * 2, 30));
+    articles = articles.slice(0, 15);
 
     let usedGroq = false;
     let warning = "";
