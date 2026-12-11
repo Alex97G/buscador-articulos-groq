@@ -1,0 +1,12 @@
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import { Packer } from 'docx';
+import { createWordDocument, createPdfDocument } from '../src/agent-exports.js';
+import { fixture } from './report-fixture.mjs';
+const dest='C:/Users/guamb/Documents/Codex/2026-10-21/referenced-chatgpt-conversation-this-is-an/work/academic-agent4-qa';
+await mkdir(dest,{recursive:true});
+const sections=fixture();
+await writeFile(dest+'/sample.docx',await Packer.toBuffer(createWordDocument('Informe de prueba del agente 4',sections)));
+const fonts=await Promise.all(['Regular','Bold','Italic','BoldItalic'].map(s=>readFile(new URL(`../public/fonts/NotoSerif-${s}.ttf`,import.meta.url))));
+const pdf=await createPdfDocument('Informe de prueba del agente 4',sections,{alignment:'justify'},fonts);
+await writeFile(dest+'/sample.pdf',new Uint8Array(pdf.output('arraybuffer')));
+console.log('Muestra generada',pdf.getNumberOfPages(),'páginas PDF');
